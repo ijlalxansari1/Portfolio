@@ -10,6 +10,7 @@
   --foreground: #ffffff;
   --accent: #00e87a;
   --accent-rgb: 0, 232, 122;
+  --text-on-accent: #000;
   --text-primary: #ffffff;
   --text-secondary: #a0a0a0;
   --text-muted: #888888;

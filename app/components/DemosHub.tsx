@@ -84,7 +84,7 @@ export default function DemosHub({ initialDemos }: { initialDemos?: any[] }) {
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-4">
         <div>
           <div className="section-pill"><FlaskConical size={14} /> {t.label}</div>
-          <h2 className="section-heading text-[32px] font-black text-white">{t.title}</h2>
+          <h2 className="section-heading text-[32px] font-black text-[var(--text-primary)]">{t.title}</h2>
         </div>
         <div className="flex items-center gap-4">
           <p className="text-[13px] text-[var(--text-secondary)] opacity-50 max-w-sm leading-relaxed hidden md:block">
@@ -103,7 +103,7 @@ export default function DemosHub({ initialDemos }: { initialDemos?: any[] }) {
 
       <a
         href="/demos/doomsday"
-        className="group flex items-center gap-3 rounded-2xl border border-amber-300/30 bg-amber-300/5 px-4 py-3 text-amber-100 transition-colors hover:bg-amber-300/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-200"
+        className="demo-feature-link group flex items-center gap-3 rounded-2xl border border-amber-300/30 bg-amber-300/5 px-4 py-3 text-amber-100 transition-colors hover:bg-amber-300/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-200"
       >
         <GitBranch size={21} className="shrink-0 text-amber-300" aria-hidden />
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -143,7 +143,7 @@ export default function DemosHub({ initialDemos }: { initialDemos?: any[] }) {
                 <div className="flex-1 flex flex-col items-center md:items-start">
                   <div className="space-y-2 mb-4">
                     <span className="inline-block px-3 py-1 bg-[var(--accent)]/10 text-[var(--accent)] text-[10px] font-black uppercase tracking-widest rounded-md">{demos[currentIndex].tag}</span>
-                    <h3 className="text-[28px] md:text-[32px] font-black text-white">{demos[currentIndex].title}</h3>
+                    <h3 className="text-[28px] md:text-[32px] font-black text-[var(--text-primary)]">{demos[currentIndex].title}</h3>
                   </div>
                   
                   <p className="text-[14px] md:text-[15px] text-[var(--text-secondary)] opacity-70 leading-relaxed mb-8 max-w-lg">
@@ -208,7 +208,7 @@ export default function DemosHub({ initialDemos }: { initialDemos?: any[] }) {
                         href={currentDemo.iframeUrl} 
                         target="_blank" 
                         rel="noopener noreferrer" 
-                        className="text-[10px] sm:text-xs text-[var(--accent)] hover:underline flex items-center gap-1.5 font-bold tracking-wide"
+                        className="text-[10px] sm:text-xs text-white hover:underline flex items-center gap-1.5 font-bold tracking-wide"
                       >
                         {language === 'de' ? 'In neuem Tab öffnen' : 'Open in new tab'} <ExternalLink size={14} />
                       </a>
@@ -218,13 +218,16 @@ export default function DemosHub({ initialDemos }: { initialDemos?: any[] }) {
                 ) : (
                   <div className="p-2">
                     {currentDemo.component ? React.cloneElement(currentDemo.component as any, { config: currentDemo.config }) : (
-                      <div className="p-20 text-center text-white/20 font-mono">{language === "de" ? "Simulations-Engine ausstehend..." : "Simulation Engine Pending..."}<br/><span className="text-[10px] opacity-50">{language === "de" ? "Bitte weisen Sie eine Iframe-URL zu oder verlinken Sie eine lokale Komponente." : "Please assign an Iframe URL or link a local component."}</span></div>
+                      <div className="p-6 sm:p-12 text-center text-[var(--text-secondary)]">
+                        {language === "de" ? "Simulations-Engine ausstehend..." : "Simulation Engine Pending..."}
+                        <p className="mt-2 text-sm">{language === "de" ? "Bitte weisen Sie eine Iframe-URL zu oder verlinken Sie eine lokale Komponente." : "Please assign an Iframe URL or link a local component."}</p>
+                      </div>
                     )}
                   </div>
                 )}
               </div>
 
-              <div className="mt-6 flex items-center justify-center gap-4 text-[10px] font-black uppercase tracking-[3px] text-[var(--text-secondary)] opacity-40">
+              <div className="mt-6 flex items-center justify-center gap-4 text-[10px] font-black uppercase tracking-[3px] text-white/70">
                 <span className="flex items-center gap-2"><FlaskConical size={12} /> {language === "de" ? "Sandbox-Modus" : "Sandbox Mode"}</span>
                 <span className="w-1.5 h-1.5 rounded-full bg-white/20" />
                 <span>{language === "de" ? "Isolierte Umgebung" : "Isolated Environment"}</span>

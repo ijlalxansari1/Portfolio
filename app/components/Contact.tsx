@@ -71,7 +71,7 @@ export default function Contact() {
     try {
       // 1. Sync to Postgres Backend First
       try {
-        await fetch("/api/data/emails", {
+        const response = await fetch("/api/data/emails", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -81,6 +81,7 @@ export default function Contact() {
             message: formData.message,
           })
         });
+        if (!response.ok) throw new Error("Database sync failed");
       } catch (err) {
         console.error("Failed to sync to database", err);
         throw new Error("Database sync failed");
@@ -162,7 +163,7 @@ export default function Contact() {
                     setStatus("idle");
                     setFormData({ name: "", email: "", subject: "", message: "" });
                   }}
-                  className="px-4 py-2 bg-[var(--accent)] text-black hover:bg-[var(--accent)]/90 font-black uppercase tracking-[0.2em] rounded-lg transition-all shadow-md text-[9px] hover:scale-105 relative z-10"
+                  className="px-4 py-2 bg-[var(--accent)] text-[var(--text-on-accent)] hover:bg-[var(--accent)]/90 font-black uppercase tracking-[0.2em] rounded-lg transition-all shadow-md text-[9px] hover:scale-105 relative z-10"
                 >
                   {language === 'en' ? "Send Another Message" : "Neue Nachricht senden"}
                 </button>
@@ -262,7 +263,7 @@ export default function Contact() {
                      <><Send size={14} /> {t.submit_idle}</>}
                   </button>
                 </div>
-                {status === "error" && <p className="text-red-400 text-[11px] font-bold text-center mt-1">{errorMessage}</p>}
+                {status === "error" && <p role="alert" className="text-red-400 text-[11px] font-bold text-center mt-1">{errorMessage}</p>}
               </motion.form>
             )}
           </AnimatePresence>
@@ -290,8 +291,8 @@ export default function Contact() {
                     {item.icon}
                   </div>
                   <div className="flex flex-col min-w-0">
-                    <span className="text-[7px] font-black uppercase tracking-wider text-[var(--text-secondary)] opacity-50">{item.label}</span>
-                    <a href={item.href} target="_blank" rel="noopener noreferrer" className="text-[10px] font-bold text-white hover:text-[var(--accent)] transition-all truncate">
+                    <span className="contact-channel-label text-[7px] font-black uppercase tracking-wider text-[var(--text-secondary)] opacity-50">{item.label}</span>
+                    <a href={item.href} target="_blank" rel="noopener noreferrer" className="text-[10px] font-bold text-[var(--text-primary)] hover:text-[var(--accent)] transition-all truncate">
                       {item.value}
                     </a>
                   </div>

@@ -1,84 +1,33 @@
-import { NextRequest, NextResponse } from "next/server";
-import { sql } from "@vercel/postgres";
+﻿import type { NextRequest } from "next/server";
+import { getCMS } from "@/cms/content";
+import { payloadConfigured } from "@/payload.config";
 import { verifyAuth } from "@/app/utils/auth";
 
 export async function GET(request: NextRequest) {
-  // SECURITY: Only admins can view emails
-  const isAuth = await verifyAuth(request);
-  if (!isAuth) {
-    return NextResponse.json({ error: "Unauthorized access" }, { status: 401 });
-  }
-
-  try {
-    const { rows } = await sql`SELECT * FROM emails ORDER BY date DESC`;
-
-    // Normalize data to match frontend expectations (camelCase)
-    const normalizedData = rows.map((email) => ({
-      ...email,
-      serviceType: email.service_type,
-    }));
-
-    return NextResponse.json(normalizedData);
-  } catch (error) {
-    console.error("Error reading emails:", error);
-    return NextResponse.json({ error: "Failed to read emails" }, { status: 500 });
-  }
+  if (!(await verifyAuth(request))) return Response.json({ error: "Unauthorized" }, { status: 401 });
+  const { docs } = await (await getCMS()).find({ collection: "messages", pagination: false, sort: "-date" });
+  return Response.json(docs.map(({ legacyId, ...message }) => ({ ...message, service_type: message.serviceType })));
 }
 
 export async function POST(request: NextRequest) {
+  if (!payloadConfigured) return Response.json({ error: "The contact inbox is unavailable" }, { status: 503 });
+  const input = await request.json().catch(() => null);
+  const name = typeof input?.name === "string" ? input.name.trim() : "";
+  const email = typeof input?.email === "string" ? input.email.trim() : "";
+  const message = typeof input?.message === "string" ? input.message.trim() : "";
+  const serviceType = typeof input?.serviceType === "string" ? input.serviceType.trim() : "";
+  if (!name || name.length > 200 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 320 ||
+      !message || message.length > 20000 || serviceType.length > 300) {
+    return Response.json({ error: "Invalid name, email, subject or message" }, { status: 400 });
+  }
+
   try {
-    const newEmail = await request.json();
-
-    const { rows } = await sql`
-      INSERT INTO emails (name, email, service_type, message, date, status)
-      VALUES (
-        ${newEmail.name}, 
-        ${newEmail.email}, 
-        ${newEmail.serviceType || "Not specified"}, 
-        ${newEmail.message}, 
-        ${new Date().toISOString()}, 
-        'unread'
-      )
-      RETURNING *
-    `;
-
-    // Map back to camelCase for response
-    const savedEmail = {
-      ...rows[0],
-      serviceType: rows[0].service_type
-    };
-
-    return NextResponse.json({ success: true, email: savedEmail });
-  } catch (error) {
-    console.error("Error saving email:", error);
-    return NextResponse.json({ error: "Failed to save email" }, { status: 500 });
+    const saved = await (await getCMS()).create({
+      collection: "messages",
+      data: { name, email, message, serviceType: serviceType || "Not specified", date: new Date().toISOString(), status: "unread" },
+    });
+    return Response.json({ success: true, email: { ...saved, service_type: saved.serviceType } });
+  } catch {
+    return Response.json({ error: "Failed to save message" }, { status: 500 });
   }
 }
-
-export async function DELETE(request: NextRequest) {
-  // SECURITY: Only admins can delete emails
-  const isAuth = await verifyAuth(request);
-  if (!isAuth) {
-    return NextResponse.json({ error: "Unauthorized access" }, { status: 401 });
-  }
-  try {
-    const { searchParams } = new URL(request.url);
-    const id = parseInt(searchParams.get("id") || "0");
-
-    if (!id) {
-      return NextResponse.json({ error: "Invalid ID" }, { status: 400 });
-    }
-
-    const { rowCount } = await sql`DELETE FROM emails WHERE id = ${id}`;
-
-    if (rowCount === 0) {
-      return NextResponse.json({ error: "Email not found" }, { status: 404 });
-    }
-
-    return NextResponse.json({ success: true });
-  } catch (error) {
-    console.error("Error deleting email:", error);
-    return NextResponse.json({ error: "Failed to delete email" }, { status: 500 });
-  }
-}
-

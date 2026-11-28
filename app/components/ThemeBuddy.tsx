@@ -27,6 +27,7 @@ const themes: Array<{
   dot?: string;
   dotBorder?: string;
 }> = [
+  { id: "portfolio", label: "Portfolio", dot: "#f7f8fc", dotBorder: "#64748b" },
   { id: "dark",      label: "Dark",     icon: <Moon size={14} /> },
   { id: "midnight",  label: "Midnight", dot: "#0a0b1e" },
   { id: "slate",     label: "Slate",    dot: "#1a1d23" },
@@ -83,7 +84,7 @@ function PanelContent({ theme, accent, language, onThemeChange, onAccentChange, 
         </div>
       </div>
 
-      {theme !== "doom" && theme !== "loki" && <div>
+      {theme !== "portfolio" && theme !== "doom" && theme !== "loki" && <div>
         <p className="text-[10px] font-black uppercase tracking-widest text-[var(--text-muted)] mb-4">{t.accents}</p>
         <div className="flex flex-wrap gap-2.5">
           {accents.map((acc) => (
@@ -147,12 +148,22 @@ export default function ThemeBuddy() {
   }, []);
 
   useEffect(() => {
+    if (!isOpen) return;
     const handleClickOutside = (e: MouseEvent) => {
       if (isMobile) return;
       if (menuRef.current && !menuRef.current.contains(e.target as Node)) setIsOpen(false);
     };
-    if (isOpen) document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setIsOpen(false);
+      menuRef.current?.querySelector("button")?.focus();
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleEscape);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleEscape);
+    };
   }, [isOpen, isMobile]);
 
   const handleThemeChange = (t: string) => { setTheme(t); if (isMobile) setIsOpen(false); };
@@ -176,6 +187,7 @@ export default function ThemeBuddy() {
     <div className="relative" ref={menuRef}>
       <button
         type="button"
+        aria-label="Theme & Colors"
         aria-expanded={isOpen}
         onClick={() => setIsOpen(!isOpen)}
         className={`flex w-[38px] h-[38px] rounded-xl items-center justify-center transition-all duration-300 border ${
@@ -201,7 +213,7 @@ export default function ThemeBuddy() {
               <motion.div
                 initial={{ opacity: 0, y: 100 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 100 }}
                 transition={{ type: "spring", damping: 28, stiffness: 260 }}
-                className="fixed bottom-0 left-0 right-0 z-[100001] max-h-[85vh] overflow-y-auto custom-scrollbar-hidden rounded-t-3xl p-6 pb-12 shadow-[0_-10px_40px_rgba(0,0,0,0.5)]"
+                className="theme-picker-sheet fixed bottom-0 left-0 right-0 z-[100001] max-h-[85vh] overflow-y-auto custom-scrollbar-hidden rounded-t-3xl p-6 pb-12 shadow-[0_-10px_40px_rgba(0,0,0,0.5)]"
                 style={{
                   backgroundColor: "var(--bg-primary)",
                   backgroundImage: "linear-gradient(rgba(255,255,255,0.03), rgba(255,255,255,0.03))",

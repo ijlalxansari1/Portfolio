@@ -1,72 +1,30 @@
-import { NextRequest, NextResponse } from "next/server";
-import { readFile, writeFile, mkdir } from "fs/promises";
-import path from "path";
+﻿import type { NextRequest } from "next/server";
+import { getCMS } from "@/cms/content";
+import { visitorToken } from "@/cms/analytics";
 import { verifyAuth } from "@/app/utils/auth";
 
-const dataDir = path.join(process.cwd(), "app", "api", "data");
-const analyticsFile = path.join(dataDir, "analytics.json");
-
-// Initialize analytics file if it doesn't exist
-async function initAnalytics() {
-  try {
-    await mkdir(dataDir, { recursive: true });
-    const defaultData = {
-      totalViews: 0,
-      uniqueVisitors: 0,
-      todayViews: 0,
-      lastReset: new Date().toISOString().split("T")[0],
-      sections: {} as Record<string, number>,
-      visitors: [] as string[],
-    };
-    await writeFile(analyticsFile, JSON.stringify(defaultData, null, 2));
-    return defaultData;
-  } catch (error) {
-    console.error("Error initializing analytics:", error);
-    return null;
-  }
-}
-
 export async function GET(request: NextRequest) {
-  // SECURITY: Only admins can view analytics
-  const isAuth = await verifyAuth(request);
-  if (!isAuth) {
-    return NextResponse.json({ error: "Unauthorized access" }, { status: 401 });
+  if (!(await verifyAuth(request))) return Response.json({ error: "Unauthorized" }, { status: 401 });
+  const cms = await getCMS();
+  const [history, events] = await Promise.all([
+    cms.findGlobal({ slug: "analytics-summary" }),
+    cms.find({ collection: "analytics-events", pagination: false, select: { section: true, visitor: true, timestamp: true } }),
+  ]);
+  const today = new Date().toISOString().slice(0, 10);
+  const sections = new Map<string, number>(Object.entries(history.sections ?? {}).map(([name, value]) => [name, Number(value)]));
+  const historicalVisitors = Array.isArray(history.visitors) ? history.visitors.filter((value): value is string => typeof value === "string") : [];
+  const visitors = new Set(historicalVisitors.map(visitorToken));
+  let todayViews = history.lastReset === today ? history.todayViews ?? 0 : 0;
+  for (const event of events.docs) {
+    if (event.section) sections.set(event.section, (sections.get(event.section) ?? 0) + 1);
+    if (event.visitor) visitors.add(event.visitor);
+    if (event.timestamp?.startsWith(today)) todayViews++;
   }
-  try {
-    let data;
-    try {
-      const fileContents = await readFile(analyticsFile, "utf8");
-      data = JSON.parse(fileContents);
-    } catch {
-      data = await initAnalytics();
-      if (!data) {
-        return NextResponse.json({ error: "Failed to initialize analytics" }, { status: 500 });
-      }
-    }
 
-    // Reset today's views if it's a new day
-    const today = new Date().toISOString().split("T")[0];
-    if (data.lastReset !== today) {
-      data.todayViews = 0;
-      data.lastReset = today;
-      await writeFile(analyticsFile, JSON.stringify(data, null, 2));
-    }
-
-    // Get popular sections
-    const popularSections = Object.entries(data.sections || {})
-      .map(([section, views]) => ({ section, views: views as number }))
-      .sort((a, b) => b.views - a.views)
-      .slice(0, 5);
-
-    return NextResponse.json({
-      totalViews: data.totalViews || 0,
-      uniqueVisitors: data.visitors?.length || 0,
-      todayViews: data.todayViews || 0,
-      popularSections,
-    });
-  } catch (error) {
-    console.error("Error reading analytics:", error);
-    return NextResponse.json({ error: "Failed to read analytics" }, { status: 500 });
-  }
+  return Response.json({
+    totalViews: (history.totalViews ?? 0) + events.totalDocs,
+    uniqueVisitors: Math.max(history.uniqueVisitors ?? 0, historicalVisitors.length) + visitors.size - historicalVisitors.length,
+    todayViews,
+    popularSections: [...sections].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([section, views]) => ({ section, views })),
+  });
 }
-

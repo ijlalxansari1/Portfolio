@@ -115,7 +115,11 @@ const CLOUD_PLATFORMS_DE = [
   },
 ];
 
-export default function Skills({ initialCoreStack, initialCloudPlatforms }: { initialCoreStack?: any[]; initialCloudPlatforms?: any[] }) {
+export default function Skills({ initialCoreStack, initialCloudPlatforms, animateOnReveal = true }: {
+  initialCoreStack?: any[];
+  initialCloudPlatforms?: any[];
+  animateOnReveal?: boolean;
+}) {
   const { language } = useLanguage();
   
   const [dynamicCoreStack, setDynamicCoreStack] = useState<any[] | null>(initialCoreStack ?? null);
@@ -206,7 +210,7 @@ export default function Skills({ initialCoreStack, initialCloudPlatforms }: { in
             onClick={() => setActiveFilter(filterItem as any)}
             className={`px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-wider transition-all ${
               activeFilter === filterItem
-                ? "bg-[var(--accent)] text-black shadow-[0_0_15px_rgba(var(--accent-rgb),0.3)]"
+                ? "bg-[var(--accent)] text-[var(--text-on-accent)] shadow-[0_0_15px_rgba(var(--accent-rgb),0.3)]"
                 : "bg-[var(--bg-secondary)] text-[var(--text-secondary)] border border-[var(--border-subtle)] hover:border-[var(--accent)]/50 hover:text-[var(--text-primary)]"
             }`}
           >
@@ -219,12 +223,12 @@ export default function Skills({ initialCoreStack, initialCloudPlatforms }: { in
 
       {/* 🚀 Core Stack (Bento Grid) 🚀 */}
       {(activeFilter === 'All' || activeFilter === 'Engineering') && (
-      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+      <motion.div initial={animateOnReveal && { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         {(dynamicCoreStack || (language === "de" ? CORE_STACK_DE : CORE_STACK)).map((tech: any, i: number) => (
           <motion.div
             key={tech.name}
-            initial={{ opacity: 0, y: 15 }}
+            initial={animateOnReveal && { opacity: 0, y: 15 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: i * 0.05, duration: 0.3 }}
@@ -261,7 +265,7 @@ export default function Skills({ initialCoreStack, initialCloudPlatforms }: { in
       {/* ☁️ Cloud & Platform Engineering ☁️ */}
       {(activeFilter === 'All' || activeFilter === 'Infrastructure') && (
       <motion.div
-        initial={{ opacity: 0, y: 15 }}
+        initial={animateOnReveal && { opacity: 0, y: 15 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
         transition={{ duration: 0.4 }}
@@ -293,7 +297,7 @@ export default function Skills({ initialCoreStack, initialCloudPlatforms }: { in
           {(dynamicCloudPlatforms || (language === "de" ? CLOUD_PLATFORMS_DE : CLOUD_PLATFORMS)).map((platform: any, i: number) => (
             <motion.div
               key={platform.shortName}
-              initial={{ opacity: 0, y: 15 }}
+              initial={animateOnReveal && { opacity: 0, y: 15 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: i * 0.08, duration: 0.3 }}
@@ -313,7 +317,7 @@ export default function Skills({ initialCoreStack, initialCloudPlatforms }: { in
                 <span className={`px-2 py-0.5 rounded text-[8px] font-black uppercase tracking-wider flex items-center gap-1 border ${
                   platform.status === "used"
                     ? "bg-[var(--accent)]/10 border-[var(--accent)]/20 text-[var(--accent)]"
-                    : "bg-blue-400/10 border-blue-400/20 text-blue-400"
+                    : "skills-exploring bg-blue-400/10 border-blue-400/20 text-blue-400"
                 }`}>
                   {platform.status === "used" ? <Check size={8} /> : <Compass size={8} />}
                   {platform.status === "used" ? (language === "de" ? "Verwendet" : "Used") : (language === "de" ? "Erkunden" : "Exploring")}

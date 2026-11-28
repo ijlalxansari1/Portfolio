@@ -1,0 +1,345 @@
+:root {
+  --dd-canvas: #f3f6fb;
+  --dd-surface: #fff;
+  --dd-ink: #14213b;
+  --dd-muted: #4d5b75;
+  --dd-line: #dce4f0;
+  --dd-accent: #294bcf;
+  --dd-accent-soft: #edf1ff;
+  --dd-shadow: 0 8px 24px #263d6b0b;
+  --style-radius-s: 6px;
+  --style-radius-m: 9px;
+  --style-radius-l: 13px;
+}
+
+html[data-theme="dark"] {
+  --dd-canvas: #111824;
+  --dd-surface: #192333;
+  --dd-ink: #edf3ff;
+  --dd-muted: #bac6da;
+  --dd-line: #33425a;
+  --dd-accent: #b4c3ff;
+  --dd-accent-soft: #263451;
+  --dd-shadow: 0 8px 24px #0003;
+}
+
+.dataden-cms-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  flex: none;
+  color: #fff;
+  background: #284bd8;
+  border-radius: 6px;
+}
+
+.dataden-cms-logo .dataden-cms-mark { width: 30px; height: 30px; }
+
+.dataden-cms-logo {
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+  font-size: 24px;
+  font-weight: 750;
+  letter-spacing: -.035em;
+}
+
+.dataden-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.template-default,
+.template-default__wrap {
+  background: var(--dd-canvas);
+}
+
+.app-header {
+  background: var(--dd-surface);
+  border-bottom: 1px solid var(--dd-line);
+}
+
+.nav .nav__link {
+  border-radius: 7px;
+}
+
+.nav .nav__link.active,
+.nav .nav__link[aria-current="page"] {
+  background: var(--dd-accent-soft);
+  color: var(--dd-accent);
+}
+
+.collection-list .table {
+  border: 1px solid var(--dd-line);
+  border-radius: 12px;
+  box-shadow: var(--dd-shadow);
+  background: var(--dd-surface);
+}
+
+.collection-list .table th {
+  color: var(--dd-muted);
+  font-weight: 700;
+}
+
+.collection-list .table tr:hover td {
+  background: var(--dd-accent-soft);
+}
+
+.collection-list .list-controls {
+  background: var(--dd-surface);
+  border: 1px solid var(--dd-line);
+  border-radius: 10px;
+}
+
+.doc-controls { border-bottom: 1px solid var(--dd-line); }
+.document-fields .field-type :is(input:not([type]), input[type="text"], input[type="email"], input[type="number"], textarea) {
+  border-radius: 8px;
+}
+
+.dataden-dashboard {
+  max-width: 1440px;
+  margin-inline: auto;
+  padding: clamp(1rem, 3vw, 2.5rem);
+  color: var(--dd-ink);
+}
+
+.dataden-dashboard :is(a, input):focus-visible {
+  outline: 2px solid var(--dd-accent);
+  outline-offset: 3px;
+}
+
+.dataden-dashboard-hero {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: end;
+  gap: 1.4rem;
+  padding: clamp(1.3rem, 4vw, 3.1rem);
+  border: 1px solid #243e79;
+  border-radius: 19px;
+  background:
+    radial-gradient(circle, #b4c8ff40 1px, transparent 1.5px) right center / 17px 17px,
+    radial-gradient(ellipse at 92% 10%, #3155a6, transparent 65%),
+    #14284f;
+  color: #fff;
+  box-shadow: 0 14px 30px #172e591a;
+}
+
+.dataden-dashboard-heading h1 {
+  margin: .55rem 0 .15rem;
+  color: #fff;
+  font-size: clamp(2rem, 4.2vw, 3.25rem);
+  letter-spacing: -.055em;
+  font-weight: 760;
+  line-height: 1.13;
+}
+
+.dataden-dashboard-heading > p:last-child { margin: .55rem 0 0; color: #dde7ff; font-size: 1rem; }
+
+.dataden-site-status {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  margin: 0;
+  padding: .27rem .65rem;
+  border: 1px solid #a9ecd05c;
+  border-radius: 2rem;
+  background: #1b3e49;
+  color: #d3f8e4;
+  font-size: .81rem;
+  font-weight: 700;
+}
+
+.dataden-site-status span { width: .45rem; height: .45rem; border-radius: 50%; background: #8ce5b8; }
+.dataden-site-status[data-maintenance="true"] { background: #514126; border-color: #f3cd8670; color: #ffe0a8; }
+.dataden-site-status[data-maintenance="true"] span { background: #ffc463; }
+
+.dataden-dashboard-actions { display: flex; flex-wrap: wrap; gap: .65rem; align-items: center; }
+.dataden-dashboard-actions a:focus-visible { outline-color: #fff; }
+.dataden-dashboard-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  min-height: 44px;
+  padding: .58rem .85rem;
+  border: 1px solid;
+  border-radius: .57rem;
+  font-size: .91rem;
+  font-weight: 750;
+  text-decoration: none;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+.dataden-dashboard-button svg { flex: none; }
+.dataden-dashboard-button-primary { border-color: #fff; background: #fff; color: #1e3fba; }
+.dataden-dashboard-button-primary:hover { border-color: #e7edff; background: #e7edff; color: #13339f; }
+.dataden-dashboard-button-secondary { border-color: #a9b9e5; background: #203867; color: #fff; }
+.dataden-dashboard-button-secondary:hover { background: #2d487d; color: #fff; }
+
+.dataden-dashboard-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .85rem;
+  margin-block: 1rem clamp(1.5rem, 3.5vw, 2.75rem);
+}
+
+.dataden-metric {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: .8rem;
+  padding: .95rem;
+  border: 1px solid var(--dd-line);
+  border-radius: .75rem;
+  background: var(--dd-surface);
+  box-shadow: var(--dd-shadow);
+  color: var(--dd-ink);
+  text-decoration: none;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.dataden-metric:hover { border-color: var(--dd-accent); background: var(--dd-accent-soft); color: var(--dd-ink); }
+.dataden-metric-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 43px;
+  height: 43px;
+  flex: none;
+  border-radius: 10px;
+  color: #294bcf;
+  background: #ebf0ff;
+}
+.dataden-metric-icon[data-tone="violet"] { background: #f1ebff; color: #6946a4; }
+.dataden-metric-icon[data-tone="teal"] { background: #e3f4ef; color: #166951; }
+.dataden-metric-icon[data-tone="amber"] { background: #fff1df; color: #8a520f; }
+html[data-theme="dark"] .dataden-metric-icon { background: #2a3c6e; color: #d0d9ff; }
+html[data-theme="dark"] .dataden-metric-icon[data-tone="violet"] { background: #413256; color: #ebd6ff; }
+html[data-theme="dark"] .dataden-metric-icon[data-tone="teal"] { background: #243f3c; color: #c4f1dc; }
+html[data-theme="dark"] .dataden-metric-icon[data-tone="amber"] { background: #4a3a2a; color: #ffdda7; }
+.dataden-metric-copy { display: grid; gap: .07rem; min-width: 0; }
+.dataden-metric-copy strong { font-size: 1.55rem; font-weight: 780; line-height: 1.03; letter-spacing: -.045em; font-variant-numeric: tabular-nums; }
+.dataden-metric-copy span { color: var(--dd-muted); font-size: .92rem; font-weight: 650; line-height: 1.25; }
+
+.dataden-directory-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .8rem;
+  flex-wrap: wrap;
+  margin-bottom: .9rem;
+}
+.dataden-directory-header h2 { margin: 0; font-size: clamp(1.35rem, 2.3vw, 1.8rem); letter-spacing: -.035em; font-weight: 760; }
+.dataden-directory-search {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  width: min(100%, 17.5rem);
+  padding-inline: .72rem;
+  min-height: 44px;
+  border: 1px solid var(--dd-line);
+  border-radius: .57rem;
+  background: var(--dd-surface);
+  color: var(--dd-muted);
+}
+.dataden-directory-search:focus-within { border-color: var(--dd-accent); }
+.dataden-directory-search svg { flex: none; }
+.dataden-directory-search input {
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--dd-ink);
+  font: inherit;
+}
+.dataden-directory-search input:focus-visible { outline: none; }
+.dataden-directory-search input::placeholder { color: var(--dd-muted); }
+
+.dataden-directory-grid {
+  column-count: 3;
+  column-gap: .9rem;
+}
+.dataden-directory-group {
+  break-inside: avoid;
+  margin-bottom: .9rem;
+  overflow: hidden;
+  border: 1px solid var(--dd-line);
+  border-radius: .8rem;
+  background: var(--dd-surface);
+  box-shadow: var(--dd-shadow);
+}
+.dataden-directory-group h3 {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  margin: 0;
+  padding: .83rem .95rem;
+  border-bottom: 1px solid var(--dd-line);
+  font-size: 1rem;
+  line-height: 1.2;
+  font-weight: 760;
+}
+.dataden-directory-group h3 svg { color: var(--dd-accent); flex: none; }
+.dataden-directory-group ul { margin: 0; padding: .28rem; list-style: none; }
+.dataden-directory-group li a {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 44px;
+  padding: .35rem .65rem;
+  border-radius: .45rem;
+  color: var(--dd-ink);
+  text-decoration: none;
+  font-size: 1rem;
+  font-weight: 650;
+}
+.dataden-directory-group li a:hover { background: var(--dd-accent-soft); color: var(--dd-accent); }
+.dataden-directory-group li a:focus-visible { outline-offset: -2px; }
+.dataden-directory-label { flex: 1; min-width: 0; }
+.dataden-directory-group li a > svg { flex: none; color: var(--dd-muted); }
+.dataden-directory-count {
+  min-width: 1.45rem;
+  padding-inline: .28rem;
+  border-radius: 2rem;
+  background: var(--dd-accent-soft);
+  color: var(--dd-accent);
+  text-align: center;
+  font-size: .76rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+.dataden-directory-empty {
+  padding: 1.5rem;
+  border: 1px dashed var(--dd-line);
+  border-radius: .7rem;
+  background: var(--dd-surface);
+  color: var(--dd-muted);
+}
+
+.dataden-cms-sync { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+
+@media (max-width: 980px) {
+  .dataden-dashboard-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dataden-directory-grid { column-count: 2; }
+}
+
+@media (max-width: 560px) {
+  .dataden-directory-grid { column-count: 1; }
+  .dataden-dashboard-metrics { gap: .55rem; }
+  .dataden-metric { align-items: start; flex-direction: column; gap: .45rem; padding: .72rem; }
+  .dataden-metric-icon { width: 36px; height: 36px; }
+  .dataden-dashboard-actions a { flex: 1 1 auto; }
+  .dataden-directory-search { width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dataden-dashboard :is(.dataden-dashboard-button, .dataden-metric) { transition: none; }
+}

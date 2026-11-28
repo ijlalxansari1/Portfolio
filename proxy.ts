@@ -17,7 +17,7 @@ export function proxy(request: NextRequest) {
     "default-src 'self'; " +
     "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net; " +
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
-    "img-src 'self' data: https://images.unsplash.com https://picsum.photos https://dataden.vercel.app https://avatars.githubusercontent.com; " +
+    "img-src 'self' data: blob: https://images.unsplash.com https://picsum.photos https://dataden.vercel.app https://avatars.githubusercontent.com https://*.public.blob.vercel-storage.com; " +
     "font-src 'self' https://fonts.gstatic.com; " +
     "connect-src 'self' https://generativelanguage.googleapis.com https://api.github.com;"
   );

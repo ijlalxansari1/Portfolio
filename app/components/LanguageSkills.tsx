@@ -233,7 +233,7 @@ export default function LanguageSkills({ initialLanguages, initialMovies, initia
                 onClick={() => setActiveTab(tab.key)}
                 className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-[12px] font-bold tracking-wide transition-all whitespace-nowrap ${
                   isActive
-                    ? "bg-[var(--accent)] text-black shadow-md font-black scale-[1.02]"
+                    ? "bg-[var(--accent)] text-[var(--text-on-accent)] shadow-md font-black scale-[1.02]"
                     : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-white/[0.05]"
                 }`}
               >
@@ -334,7 +334,7 @@ export default function LanguageSkills({ initialLanguages, initialMovies, initia
                 </div>
 
                 <div className="relative z-10 flex items-center gap-2">
-                  <span className="text-[9px] font-black uppercase tracking-[0.15em] text-[#58cc02] bg-[#58cc02]/10 px-2.5 py-1 rounded-lg border border-[#58cc02]/20 flex items-center gap-1">
+                  <span className="language-streak-status text-[9px] font-black uppercase tracking-[0.15em] text-[#58cc02] bg-[#58cc02]/10 px-2.5 py-1 rounded-lg border border-[#58cc02]/20 flex items-center gap-1">
                     Duolingo Live
                   </span>
                   <span className="text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-wider">

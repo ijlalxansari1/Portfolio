@@ -9,7 +9,10 @@ import { ArrowRight, Database, Workflow, ShieldCheck, Code2, LineChart, Network,
 import { getPublishedServices } from "../utils/services";
 import { storage } from "../utils/storage";
 
-export default function Services({ initialServices }: { initialServices: ReturnType<typeof getPublishedServices> }) {
+export default function Services({ initialServices, animateOnReveal = true }: {
+  initialServices: ReturnType<typeof getPublishedServices>;
+  animateOnReveal?: boolean;
+}) {
   const { language } = useLanguage();
   const t = translations[language].services;
 
@@ -65,7 +68,7 @@ export default function Services({ initialServices }: { initialServices: ReturnT
           return (
             <motion.div
               key={`${service.id || 'srv'}-${service.title || idx}-${idx}`}
-              initial={{ opacity: 0, y: 15 }}
+              initial={animateOnReveal && { opacity: 0, y: 15 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: idx * 0.08, duration: 0.3 }}

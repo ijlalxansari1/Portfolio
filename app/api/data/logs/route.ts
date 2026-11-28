@@ -1,23 +1,9 @@
-import { NextResponse, NextRequest } from 'next/server';
-import { verifyAuth } from '../../../utils/auth';
-import fs from 'fs';
-import path from 'path';
+﻿import type { NextRequest } from "next/server";
+import { getCMS } from "@/cms/content";
+import { verifyAuth } from "@/app/utils/auth";
 
 export async function GET(request: NextRequest) {
-  const isAuthorized = await verifyAuth(request);
-  if (!isAuthorized) {
-    return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
-  }
-
-  const logsPath = path.join(process.cwd(), 'app', 'api', 'data', 'logs.json');
-  let logs = [];
-  try {
-    if (fs.existsSync(logsPath)) {
-      logs = JSON.parse(fs.readFileSync(logsPath, 'utf8'));
-    }
-  } catch (error) {
-    console.error("Error reading logs:", error);
-  }
-
-  return NextResponse.json({ success: true, logs });
+  if (!(await verifyAuth(request))) return Response.json({ error: "Unauthorized" }, { status: 401 });
+  const { docs } = await (await getCMS()).find({ collection: "activity", pagination: false, sort: "-timestamp" });
+  return Response.json({ success: true, logs: docs.map(({ timestamp, action, type }) => ({ timestamp, action, type })) });
 }
