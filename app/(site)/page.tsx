@@ -1,129 +1,54 @@
 import type { Metadata } from "next";
-import Home from "../Home";
-import { getStoreData } from "../../cms/content";
-import { DEFAULT_HOME_SEO, SITE_NAME, SITE_OWNER, SITE_URL } from "../utils/seo";
-import { getPublishedServices } from "../utils/services";
+import { redirect } from "next/navigation";
+import { PortfolioHome } from "../components/portfolio/PortfolioHome";
+import { EmailLink, JsonLd, PortfolioShell, ResumeLink } from "../components/portfolio/Shell";
+import { getArticles, getBackground, getCaseStudies, getMaintenance } from "../utils/portfolio-content";
+import { DEFAULT_HOME_SEO, PROFILE, SITE_NAME, SITE_OWNER, SITE_URL, pageMetadata, personId, websiteId } from "../utils/seo";
 
 export const dynamic = "force-dynamic";
 
-const socialImage = {
-  url: "/og-image.jpg",
-  width: 1200,
-  height: 630,
-  alt: "Ijlal Ansari, Data Engineer, DataDen",
-};
-
 export async function generateMetadata(): Promise<Metadata> {
-  const config = (await getStoreData("admin-config"))["admin-config"];
-  const title = typeof config?.title === "string" ? config.title.trim() : "";
-  const description = typeof config?.description === "string" ? config.description.trim() : "";
-  const pageTitle = title || DEFAULT_HOME_SEO.title;
-  const pageDescription = description || DEFAULT_HOME_SEO.description;
-
   return {
-    title: { absolute: pageTitle },
-    description: pageDescription,
-    keywords: config?.keywords,
-    authors: [{ name: SITE_OWNER }],
-    alternates: { canonical: "/" },
-    openGraph: {
-      type: "website",
-      url: "/",
-      siteName: SITE_NAME,
-      title: pageTitle,
-      description: pageDescription,
-      images: [socialImage],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: pageTitle,
-      description: pageDescription,
-      images: [socialImage],
-    },
+    ...pageMetadata(DEFAULT_HOME_SEO.title, DEFAULT_HOME_SEO.description, "/"),
+    ...(await getMaintenance() ? { robots: { index: false, follow: false } } : {}),
   };
 }
-
-const personId = `${SITE_URL}/#person`;
-const websiteId = `${SITE_URL}/#website`;
-const profileSchema = {
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "WebSite",
-      "@id": websiteId,
-      url: `${SITE_URL}/`,
-      name: SITE_NAME,
-      alternateName: "Ijlal Ansari Portfolio",
-      publisher: { "@id": personId },
-    },
-    {
-      "@type": "ProfilePage",
-      url: `${SITE_URL}/`,
-      isPartOf: { "@id": websiteId },
-      mainEntity: {
-        "@type": "Person",
-        "@id": personId,
-        name: SITE_OWNER,
-        jobTitle: "Data Engineer",
-        image: `${SITE_URL}/profile-portrait.webp`,
-        sameAs: [
-          "https://github.com/ijlalxansari1",
-          "https://www.linkedin.com/in/ijlal-ansari/",
-        ],
-      },
-    },
-  ],
-};
 
 export default async function Page({ searchParams }: PageProps<"/">) {
-  const { article } = await searchParams;
-  const content = await getHomepageContent(typeof article === "string" ? article : article?.[0]);
+  if (await getMaintenance()) return <PortfolioShell home>
+    <div className="pf-wrap pf-detail"><header className="pf-detail-header">
+      <h1>{SITE_OWNER}</h1><p className="pf-intro">DataDen is temporarily unavailable.</p>
+      <div className="pf-actions"><ResumeLink /><EmailLink /></div>
+    </header></div>
+  </PortfolioShell>;
 
-  return (
-    <>
-      {!content.maintenanceMode && (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify(profileSchema).replace(/</g, "\\u003c"),
-          }}
-        />
-      )}
-      <Home content={content} />
-    </>
-  );
+  const [{ article }, articles, background, projects] = await Promise.all([
+    searchParams, getArticles(), getBackground(), getCaseStudies(),
+  ]);
+  if (typeof article === "string" && /^\d+$/.test(article)) {
+    const entry = articles.find((post) => post.id === Number(article));
+    if (entry) redirect("/writing/" + entry.slug);
+  }
+
+  return <>
+    <JsonLd data={{
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Person", "@id": personId, name: SITE_OWNER, jobTitle: "Data Engineer",
+          url: SITE_URL + "/", image: SITE_URL + "/proof/ijlal-portrait.webp",
+          sameAs: [PROFILE.github, PROFILE.linkedin],
+        },
+        {
+          "@type": "WebSite", "@id": websiteId, url: SITE_URL + "/", name: SITE_NAME,
+          alternateName: "Ijlal Ansari Portfolio", publisher: { "@id": personId },
+        },
+        {
+          "@type": "ProfilePage", url: SITE_URL + "/", mainEntity: { "@id": personId },
+          isPartOf: { "@id": websiteId },
+        },
+      ],
+    }} />
+    <PortfolioHome background={background} articles={articles} projects={projects} />
+  </>;
 }
-
-function savedEntries(value: unknown) {
-  return Array.isArray(value) ? value : undefined;
-}
-
-function publicEntries(value: unknown) {
-  return savedEntries(value)?.filter((entry) => entry && entry.status !== "Draft");
-}
-
-async function getHomepageContent(article?: string) {
-  const store = await getStoreData();
-  const articleId = article ? Number.parseInt(article, 10) : NaN;
-  return {
-    article: Number.isSafeInteger(articleId) ? articleId : null,
-    maintenanceMode: Boolean(store["admin-config"]?.maintenanceMode),
-    hero: store["admin-hero"],
-    availability: store["admin-availability"],
-    experience: publicEntries(store["admin-experience"]),
-    education: publicEntries(store["admin-education"]),
-    milestones: savedEntries(store["admin-milestones"]),
-    services: getPublishedServices(store["admin-services-jr"], "en"),
-    demos: publicEntries(store["admin-demos"]),
-    coreStack: publicEntries(store["admin-core-stack"]),
-    cloudPlatforms: publicEntries(store["admin-cloud-platforms"]),
-    projects: publicEntries(store["admin-projects"]),
-    languages: publicEntries(store["admin-languages"]),
-    movies: publicEntries(store["admin-movies"]),
-    books: publicEntries(store["admin-books"]),
-    certifications: publicEntries(store["admin-certs"]),
-    posts: publicEntries(store["admin-posts"]),
-  };
-}
-
-export type HomepageContent = Awaited<ReturnType<typeof getHomepageContent>>;

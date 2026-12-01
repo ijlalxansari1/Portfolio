@@ -79,7 +79,7 @@ export default function DoomsdayDrill() {
     <main className={styles.console} data-doom-mode={doomMode}>
       <div className={styles.frame}>
         <header className={styles.toolbar}>
-          <a href="/#demo" className={styles.back}><ArrowLeft size={17} aria-hidden /> {t.back}</a>
+          <a href="/lab#demo" className={styles.back}><ArrowLeft size={17} aria-hidden /> {t.back}</a>
           <button type="button" className={styles.mode} aria-pressed={doomMode} onClick={() => setDoomMode(!doomMode)}>
             <Shield size={16} aria-hidden /> {t.mode}
             <span className={styles.switchTrack} aria-hidden />

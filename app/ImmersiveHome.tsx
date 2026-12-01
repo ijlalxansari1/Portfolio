@@ -38,7 +38,7 @@ const AmbientBackground = dynamic(() => import("./components/AmbientBackground")
 import AnalyticsTracker, { trackEvent } from "./components/AnalyticsTracker";
 import MaintenanceScreen from "./components/MaintenanceScreen";
 import { storage } from "./utils/storage";
-import type { HomepageContent } from "./(site)/page";
+import type { HomepageContent } from "./utils/homepage-content";
 
 import { FiverrIcon, SpotifyIcon, SoundCloudIcon } from "./components/icons/SocialIcons";
 

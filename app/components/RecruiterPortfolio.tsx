@@ -8,23 +8,23 @@ import {
   FileSpreadsheet, Github, GraduationCap, Layers, Linkedin, Mail, Menu, Table2, Terminal, Workflow, X,
 } from "lucide-react";
 import { useLanguage } from "../context/LanguageContext";
-import type { HomepageContent } from "../(site)/page";
+import type { HomepageContent } from "../utils/homepage-content";
 import { storage } from "../utils/storage";
 import { trackEvent } from "./AnalyticsTracker";
 import { WhatsappIcon } from "./icons/SocialIcons";
 
 const ThemeBuddy = dynamic(() => import("./ThemeBuddy"), { ssr: false });
-const Skills = dynamic(() => import("./Skills"), { loading: PortfolioLoading });
-const Services = dynamic(() => import("./Services"), { loading: PortfolioLoading });
-const DemosHub = dynamic(() => import("./DemosHub"), { loading: PortfolioLoading });
-const LanguageSkills = dynamic(() => import("./LanguageSkills"), { loading: PortfolioLoading });
-const Blog = dynamic(() => import("./Blog"), { loading: PortfolioLoading });
-const Contact = dynamic(() => import("./Contact"), { loading: PortfolioLoading });
+const Skills = dynamic(() => import("./Skills"));
+const Services = dynamic(() => import("./Services"));
+const DemosHub = dynamic(() => import("./DemosHub"));
+const LanguageSkills = dynamic(() => import("./LanguageSkills"));
+const Blog = dynamic(() => import("./Blog"));
+const Contact = dynamic(() => import("./Contact"));
 
 const github = "https://github.com/ijlalxansari1";
 const linkedin = "https://linkedin.com/in/ijlal-ansari-56b0371b0";
 const whatsapp = "https://wa.me/923371880807";
-const email = "ansariijlal90@gmail.com";
+const email = "northernlad9023@gmail.com";
 const resume = "/ijlalansari.pdf";
 
 const copy = {
@@ -41,7 +41,7 @@ const copy = {
     contactTitle: "Let’s talk data.", contactText: "Hiring for a data engineering role? I’d like to hear what your team is building.",
     email: "Email me", form: "Send a message", services: "Services", demos: "Interactive demos",
     writing: "Writing", beyond: "Beyond code", explore: "More from DataDen", terminal: "Terminal",
-    menu: "Menu", skip: "Skip to content", loading: "Loading…", faq: "Frequently asked questions",
+    menu: "Menu", skip: "Skip to content", faq: "Frequently asked questions",
     faqResume: "Where can I download your résumé?",
     faqPipeline: "Which project shows an end-to-end ETL pipeline?",
     faqPipelineAnswer: "Champions League ETL takes player statistics from the raw dataset through cleaning and into PostgreSQL.",
@@ -61,7 +61,7 @@ const copy = {
     contactTitle: "Sprechen wir über Daten.", contactText: "Suchen Sie Verstärkung im Data Engineering? Ich würde gerne mehr über die Arbeit Ihres Teams erfahren.",
     email: "E-Mail schreiben", form: "Nachricht schreiben", services: "Dienstleistungen", demos: "Interaktive Demos",
     writing: "Artikel", beyond: "Abseits vom Code", explore: "Mehr von DataDen", terminal: "Terminal",
-    menu: "Menü", skip: "Zum Inhalt", loading: "Wird geladen…", faq: "Häufig gestellte Fragen",
+    menu: "Menü", skip: "Zum Inhalt", faq: "Häufig gestellte Fragen",
     faqResume: "Wo kann ich Ihren Lebenslauf herunterladen?",
     faqPipeline: "Welches Projekt zeigt eine vollständige ETL-Pipeline?",
     faqPipelineAnswer: "Champions League ETL bereinigt Spielerstatistiken aus dem Rohdatensatz und lädt sie in PostgreSQL.",
@@ -71,11 +71,6 @@ const copy = {
 };
 
 type Language = keyof typeof copy;
-
-function PortfolioLoading() {
-  const { language } = useLanguage();
-  return <p role="status">{copy[language].loading}</p>;
-}
 
 type Project = {
   id: string | number;
@@ -254,7 +249,7 @@ function PortfolioHeader({ t }: { t: typeof copy.en }) {
         <div className="recruiter-header-actions">
           <div className="recruiter-theme"><ThemeBuddy /></div>
           <ResumeLink className="recruiter-button recruiter-button-header">{t.resume}</ResumeLink>
-          <button type="button" className="recruiter-menu-toggle" aria-label={t.menu} aria-expanded={menuOpen}
+          <button type="button" className="recruiter-menu-toggle" aria-expanded={menuOpen}
             aria-controls="recruiter-navigation" onClick={() => setMenuOpen(!menuOpen)}>
             <span className="recruiter-mobile-current" aria-hidden="true">{t[activeSection.label]}</span>
             {menuOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
@@ -476,7 +471,7 @@ function PortfolioDetails({ id, title, children, open, defer = false }: {
   }}>
     <summary>{title}<ChevronDown size={19} aria-hidden="true" /></summary>
     <div className="recruiter-details-body">
-      {!defer || hasOpened || open ? children : <PortfolioLoading />}
+      {!defer || hasOpened || open ? children : null}
     </div>
   </details>;
 }

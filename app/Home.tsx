@@ -7,7 +7,7 @@ import AnalyticsTracker, { trackEvent } from "./components/AnalyticsTracker";
 import MaintenanceScreen from "./components/MaintenanceScreen";
 import RecruiterPortfolio from "./components/RecruiterPortfolio";
 import { storage } from "./utils/storage";
-import type { HomepageContent } from "./(site)/page";
+import type { HomepageContent } from "./utils/homepage-content";
 
 const ImmersiveHome = dynamic(() => import("./ImmersiveHome"), { ssr: false });
 const DataLoader = dynamic(() => import("./components/DataLoader"), { ssr: false });

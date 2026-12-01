@@ -6,6 +6,7 @@ import { contentCollections, settingsFields } from "./catalog";
 
 export type ContentRecord = Record<string, any>;
 export const getCMS = () => getPayload({ config });
+const getPublicSettings = cache(async () => (await getCMS()).findGlobal({ slug: "portfolio-settings", depth: 0 }));
 
 const publicKeys = new Set([...Object.keys(settingsFields), ...contentCollections.map(({ key }) => key)]);
 
@@ -86,7 +87,7 @@ function cleanSetting(value: any): any {
 export const getStoreData = cache(async (requestedKey?: string): Promise<ContentRecord> => {
   if (!payloadConfigured) return publicContent(legacyStore);
   const cms = await getCMS();
-  const settings = await cms.findGlobal({ slug: "portfolio-settings", depth: 0 });
+  const settings = await getPublicSettings();
   if (!settings.importedAt) return publicContent(legacyStore);
 
   const data: ContentRecord = {};
